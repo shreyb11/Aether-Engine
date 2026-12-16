@@ -1,0 +1,13 @@
+# Build files
+build/
+out/
+*.exe
+*.obj
+*.pdb
+
+# External dependencies
+vcpkg/
+
+# IDE settings
+.vscode/
+.vs/
