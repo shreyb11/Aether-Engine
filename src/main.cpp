@@ -2,6 +2,101 @@
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
 
+const char* vertexShaderSource = R"(
+    #version 330 core
+
+    layout (location = 0) in vec3 aPos;
+
+    void main()
+    {
+        gl_Position = vec4(aPos, 1.0);
+    }
+)";
+
+const char* fragmentShaderSource = R"(
+    #version 330 core
+
+    out vec4 FragColor;
+
+    void main()
+    {
+        FragColor = vec4(0.95, 0.55, 0.22, 1.0);
+    }
+)";
+
+unsigned int compileShader(unsigned int type,
+                           const char* source)
+{
+    unsigned int shader = glCreateShader(type);
+
+    glShaderSource(shader, 1, &source, nullptr);
+    glCompileShader(shader);
+
+    // Check for compilation errors
+    int success;
+    char infoLog[1024];
+
+    glGetShaderiv(shader, GL_COMPILE_STATUS, &success);
+
+    if (!success)
+    {
+        glGetShaderInfoLog(shader, 1024, nullptr, infoLog);
+        std::cerr << "Shader compilation failed:\n"
+                  << infoLog << "\n";
+
+        glDeleteShader(shader);
+        return 0;
+    }
+
+    return shader;
+}
+
+unsigned int createShaderProgram()
+{
+    unsigned int vertexShader =
+        compileShader(GL_VERTEX_SHADER, vertexShaderSource);
+
+    unsigned int fragmentShader =
+        compileShader(GL_FRAGMENT_SHADER, fragmentShaderSource);
+
+    // Stop if either shader failed to compile
+    if (!vertexShader || !fragmentShader)
+    {
+        glDeleteShader(vertexShader);
+        glDeleteShader(fragmentShader);
+        return 0;
+    }
+
+    // Create and link the program
+    unsigned int program = glCreateProgram();
+
+    glAttachShader(program, vertexShader);
+    glAttachShader(program, fragmentShader);
+    glLinkProgram(program);
+
+    // Check for linking errors
+    int success;
+    char infoLog[1024];
+
+    glGetProgramiv(program, GL_LINK_STATUS, &success);
+
+    // Individual shader objects are no longer needed
+    glDeleteShader(vertexShader);
+    glDeleteShader(fragmentShader);
+
+    if (!success)
+    {
+        glGetProgramInfoLog(program, 1024, nullptr, infoLog);
+        std::cerr << "Shader linking failed:\n"
+                  << infoLog << "\n";
+
+        glDeleteProgram(program);
+        return 0;
+    }
+
+    return program;
+}
+
 // Update viewport whenever the window is resized
 void framebufferSizeCallback(GLFWwindow* window,
                              int width, int height)
@@ -63,6 +158,17 @@ int main()
               << "\n";
     std::cout << "OpenGL version: "
               << glGetString(GL_VERSION) << "\n";
+            
+    unsigned int shaderProgram = createShaderProgram();
+
+    if (!shaderProgram)
+    {
+        glfwDestroyWindow(window);
+        glfwTerminate();
+        return -1;
+    }
+
+    std::cout << "Shader program created successfully\n";
 
     // 6. Main rendering loop
     while (!glfwWindowShouldClose(window))
@@ -88,6 +194,7 @@ int main()
     // 7. Clean up resources
     glfwDestroyWindow(window);
     glfwTerminate();
+    glDeleteProgram(shaderProgram);
 
     return 0;
 }
