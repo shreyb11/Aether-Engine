@@ -55,7 +55,7 @@ An ongoing exploration of graphics programming,
 - [x] Perspective projection and shader uniforms
 - [x] Frame-rate-independent animation
 - [x] Responsive viewport and projection
-- [ ] Interactive camera system
+- [x] Interactive camera system
 - [ ] Dynamic lighting and shadows
 - [ ] GPU optimization and benchmarking
 
