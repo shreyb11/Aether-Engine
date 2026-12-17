@@ -5,7 +5,32 @@ A lightweight real-time rendering engine written in C++.
 An ongoing exploration of graphics programming,
 3D rendering, GPU optimization and engine architecture.
 
+## Controls
+
+| Input | Action |
+|-------|--------|
+| W | Move forward |
+| S | Move backward |
+| A | Move left |
+| D | Move right |
+| Esc | Close application |
+
+## Technology Stack
+
+| Technology | Purpose |
+|------------|---------|
+| C++17 | Core engine development |
+| OpenGL 3.3 | Graphics rendering API |
+| GLSL | Programmable GPU shaders |
+| GLFW | Window management and input |
+| GLAD | OpenGL function loading |
+| GLM | Vector and matrix mathematics |
+| CMake | Build configuration |
+| vcpkg | Dependency management |
+
 ## Development Status
+
+**Actively under development | December 2026 - Present**
 
 - [x] C++ and CMake project setup
 - [x] OpenGL initialization
