@@ -117,6 +117,45 @@ void framebufferSizeCallback(GLFWwindow* window,
     glViewport(0, 0, width, height);
 }
 
+// Camera configuration
+glm::vec3 cameraPos   = glm::vec3(0.0f, 0.0f, 3.0f);
+glm::vec3 cameraFront = glm::vec3(0.0f, 0.0f, -1.0f);
+glm::vec3 cameraUp    = glm::vec3(0.0f, 1.0f, 0.0f);
+
+// Frame timing
+float deltaTime = 0.0f;
+float lastFrame = 0.0f;
+
+void processInput(GLFWwindow* window)
+{
+    float cameraSpeed = 2.5f * deltaTime;
+
+    // Close application
+    if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS)
+        glfwSetWindowShouldClose(window, true);
+
+    // Forward
+    if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS)
+        cameraPos += cameraSpeed * cameraFront;
+
+    // Backward
+    if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS)
+        cameraPos -= cameraSpeed * cameraFront;
+
+    // Calculate right direction
+    glm::vec3 cameraRight = glm::normalize(
+        glm::cross(cameraFront, cameraUp)
+    );
+
+    // Left
+    if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS)
+        cameraPos -= cameraRight * cameraSpeed;
+
+    // Right
+    if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS)
+        cameraPos += cameraRight * cameraSpeed;
+}
+
 int main()
 {
     // 1. Initialize GLFW
@@ -272,30 +311,20 @@ int main()
     int viewLoc = glGetUniformLocation(shaderProgram, "view");
     int projectionLoc = glGetUniformLocation(shaderProgram, "projection");
 
-    // View matrix
-    glm::mat4 view = glm::mat4(1.0f);
-    view = glm::translate(
-        view,
-        glm::vec3(0.0f, 0.0f, -3.0f)
-    );
-
-    // Projection matrix
-    glm::mat4 projection = glm::perspective(
-        glm::radians(45.0f),
-        1280.0f / 720.0f,
-        0.1f,
-        100.0f
-    );
+    lastFrame = static_cast<float>(glfwGetTime());
 
     // 6. Main rendering loop
     while (!glfwWindowShouldClose(window))
     {
-        // Close window when Escape is pressed
-        if (glfwGetKey(window, GLFW_KEY_ESCAPE)
-            == GLFW_PRESS)
-        {
-            glfwSetWindowShouldClose(window, true);
-        }
+        
+    // Calculate time between frames
+    float currentFrame = static_cast<float>(glfwGetTime());
+
+    deltaTime = currentFrame - lastFrame;
+    lastFrame = currentFrame;
+
+    // Process keyboard input
+    processInput(window);
 
         // Clear the screen
         glClearColor(0.05f, 0.08f, 0.12f, 1.0f);
@@ -333,6 +362,13 @@ int main()
             aspectRatio,
             0.1f,
             100.0f
+        );
+
+        // Calculate camera view matrix
+        glm::mat4 view = glm::lookAt(
+            cameraPos,
+            cameraPos + cameraFront,
+            cameraUp
         );
 
         // Activate shader program
