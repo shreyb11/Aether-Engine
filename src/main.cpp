@@ -170,6 +170,47 @@ int main()
 
     std::cout << "Shader program created successfully\n";
 
+    // Triangle vertex positions (x, y, z)
+    float vertices[] = {
+        -0.5f, -0.5f, 0.0f,
+        0.5f, -0.5f, 0.0f,
+        0.0f,  0.5f, 0.0f
+    };
+
+    unsigned int VAO, VBO;
+
+    // Generate objects
+    glGenVertexArrays(1, &VAO);
+    glGenBuffers(1, &VBO);
+
+    // Bind the VAO and VBO
+    glBindVertexArray(VAO);
+    glBindBuffer(GL_ARRAY_BUFFER, VBO);
+
+    // Upload vertex data
+    glBufferData(
+        GL_ARRAY_BUFFER,
+        sizeof(vertices),
+        vertices,
+        GL_STATIC_DRAW
+    );
+
+    // Configure vertex attributes
+    glVertexAttribPointer(
+        0,
+        3,
+        GL_FLOAT,
+        GL_FALSE,
+        3 * sizeof(float),
+        (void*)0
+    );
+
+    glEnableVertexAttribArray(0);
+
+    // Unbind objects
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
+    glBindVertexArray(0);
+
     // 6. Main rendering loop
     while (!glfwWindowShouldClose(window))
     {
@@ -184,6 +225,15 @@ int main()
         glClearColor(0.05f, 0.08f, 0.12f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT);
 
+        // Activate shader program
+        glUseProgram(shaderProgram);
+
+        // Select geometry
+        glBindVertexArray(VAO);
+
+        // Draw triangle
+        glDrawArrays(GL_TRIANGLES, 0, 3);
+
         // Display the completed frame
         glfwSwapBuffers(window);
 
@@ -192,9 +242,14 @@ int main()
     }
 
     // 7. Clean up resources
+    glDeleteVertexArrays(1, &VAO);
+    glDeleteBuffers(1, &VBO);
+    glDeleteProgram(shaderProgram);
+
+    // clean up window
     glfwDestroyWindow(window);
     glfwTerminate();
-    glDeleteProgram(shaderProgram);
+
 
     return 0;
 }
