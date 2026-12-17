@@ -14,7 +14,11 @@ An ongoing exploration of graphics programming,
 - [x] Vertex buffers and geometry rendering
 - [x] Per-vertex attributes and colour interpolation
 - [x] Indexed geometry and vertex reuse
-- [ ] 3D transformations and perspective projection
+- [x] 3D geometry and depth testing
+- [x] Model, view and projection transformations
+- [x] Perspective projection and shader uniforms
+- [x] Frame-rate-independent animation
+- [x] Responsive viewport and projection
 - [ ] Interactive camera system
 - [ ] Dynamic lighting and shadows
 - [ ] GPU optimization and benchmarking
