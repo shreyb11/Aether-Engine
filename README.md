@@ -15,6 +15,17 @@ An ongoing exploration of graphics programming,
 | D | Move right |
 | Esc | Close application |
 
+## Demo
+
+<p align="center">
+  <img src="docs/Cube_Reg.png" width="48%" alt="Default camera view">
+  <img src="docs/Cube_Zoomed.png" width="48%" alt="Close-up camera view">
+</p>
+
+<p align="center">
+  <em>Real-time 3D rendering demonstrating perspective projection, vertex colour interpolation, depth testing and interactive camera movement.</em>
+</p>
+
 ## Technology Stack
 
 | Technology | Purpose |
