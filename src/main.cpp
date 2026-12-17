@@ -6,21 +6,27 @@ const char* vertexShaderSource = R"(
     #version 330 core
 
     layout (location = 0) in vec3 aPos;
+    layout (location = 1) in vec3 aColor;
+
+    out vec3 vertexColor;
 
     void main()
     {
         gl_Position = vec4(aPos, 1.0);
+        vertexColor = aColor;
     }
 )";
 
 const char* fragmentShaderSource = R"(
     #version 330 core
 
+    in vec3 vertexColor;
+
     out vec4 FragColor;
 
     void main()
     {
-        FragColor = vec4(0.95, 0.55, 0.22, 1.0);
+        FragColor = vec4(vertexColor, 1.0);
     }
 )";
 
@@ -172,16 +178,24 @@ int main()
 
     // Triangle vertex positions (x, y, z)
     float vertices[] = {
-        -0.5f, -0.5f, 0.0f,
-        0.5f, -0.5f, 0.0f,
-        0.0f,  0.5f, 0.0f
+        // Position             // Colour (R, G, B)
+       -0.5f, -0.5f, 0.0f,     1.0f, 0.0f, 0.0f,
+        0.5f, -0.5f, 0.0f,     0.0f, 1.0f, 0.0f,
+        0.5f,  0.5f, 0.0f,     0.0f, 0.0f, 1.0f,
+       -0.5f,  0.5f, 0.0f,     1.0f, 1.0f, 0.0f
     };
 
-    unsigned int VAO, VBO;
+    unsigned int indices[] = {
+        0, 1, 2,  // First triangle
+        2, 3, 0   // Second triangle
+    };
+
+    unsigned int VAO, VBO, EBO;
 
     // Generate objects
     glGenVertexArrays(1, &VAO);
     glGenBuffers(1, &VBO);
+    glGenBuffers(1, &EBO);
 
     // Bind the VAO and VBO
     glBindVertexArray(VAO);
@@ -195,17 +209,39 @@ int main()
         GL_STATIC_DRAW
     );
 
-    // Configure vertex attributes
+    // Bind and upload index data
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
+
+    glBufferData(
+        GL_ELEMENT_ARRAY_BUFFER,
+        sizeof(indices),
+        indices,
+        GL_STATIC_DRAW
+    );
+
+    // Position attribute
     glVertexAttribPointer(
         0,
         3,
         GL_FLOAT,
         GL_FALSE,
-        3 * sizeof(float),
+        6 * sizeof(float),
         (void*)0
     );
 
     glEnableVertexAttribArray(0);
+
+    // Color attribute
+    glVertexAttribPointer(
+        1,
+        3,
+        GL_FLOAT,
+        GL_FALSE,
+        6 * sizeof(float),
+        (void*)(3 * sizeof(float))
+    );
+
+    glEnableVertexAttribArray(1);
 
     // Unbind objects
     glBindBuffer(GL_ARRAY_BUFFER, 0);
@@ -231,8 +267,13 @@ int main()
         // Select geometry
         glBindVertexArray(VAO);
 
-        // Draw triangle
-        glDrawArrays(GL_TRIANGLES, 0, 3);
+        // Draw shape
+        glDrawElements(
+            GL_TRIANGLES,
+            6,
+            GL_UNSIGNED_INT,
+            nullptr
+        );
 
         // Display the completed frame
         glfwSwapBuffers(window);
@@ -244,6 +285,7 @@ int main()
     // 7. Clean up resources
     glDeleteVertexArrays(1, &VAO);
     glDeleteBuffers(1, &VBO);
+    glDeleteBuffers(1, &EBO);
     glDeleteProgram(shaderProgram);
 
     // clean up window

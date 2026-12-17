@@ -12,6 +12,8 @@ An ongoing exploration of graphics programming,
 - [x] Programmable vertex and fragment shaders
 - [x] Shader compilation, linking and error handling
 - [x] Vertex buffers and geometry rendering
+- [x] Per-vertex attributes and colour interpolation
+- [x] Indexed geometry and vertex reuse
 - [ ] 3D transformations and perspective projection
 - [ ] Interactive camera system
 - [ ] Dynamic lighting and shadows
