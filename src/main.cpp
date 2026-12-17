@@ -1,6 +1,9 @@
 #include <iostream>
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
+#include <glm/glm.hpp>
+#include <glm/gtc/matrix_transform.hpp>
+#include <glm/gtc/type_ptr.hpp>
 
 const char* vertexShaderSource = R"(
     #version 330 core
@@ -10,9 +13,13 @@ const char* vertexShaderSource = R"(
 
     out vec3 vertexColor;
 
+    uniform mat4 model;
+    uniform mat4 view;
+    uniform mat4 projection;
+
     void main()
     {
-        gl_Position = vec4(aPos, 1.0);
+        gl_Position = projection * view * model * vec4(aPos, 1.0);;
         vertexColor = aColor;
     }
 )";
@@ -176,18 +183,30 @@ int main()
 
     std::cout << "Shader program created successfully\n";
 
-    // Triangle vertex positions (x, y, z)
+    // Cube vertex positions and RGB colours
     float vertices[] = {
         // Position             // Colour (R, G, B)
-       -0.5f, -0.5f, 0.0f,     1.0f, 0.0f, 0.0f,
-        0.5f, -0.5f, 0.0f,     0.0f, 1.0f, 0.0f,
-        0.5f,  0.5f, 0.0f,     0.0f, 0.0f, 1.0f,
-       -0.5f,  0.5f, 0.0f,     1.0f, 1.0f, 0.0f
+
+        // Front face vertices
+       -0.5f, -0.5f,  0.5f,    1.0f, 0.0f, 0.0f,
+        0.5f, -0.5f,  0.5f,    0.0f, 1.0f, 0.0f,
+        0.5f,  0.5f,  0.5f,    0.0f, 0.0f, 1.0f,
+       -0.5f,  0.5f,  0.5f,    1.0f, 1.0f, 0.0f,
+
+        // Back face vertices
+       -0.5f, -0.5f, -0.5f,    1.0f, 0.0f, 1.0f,
+        0.5f, -0.5f, -0.5f,    0.0f, 1.0f, 1.0f,
+        0.5f,  0.5f, -0.5f,    1.0f, 1.0f, 1.0f,
+       -0.5f,  0.5f, -0.5f,    0.3f, 0.3f, 0.3f
     };
 
     unsigned int indices[] = {
-        0, 1, 2,  // First triangle
-        2, 3, 0   // Second triangle
+        0, 1, 2,  2, 3, 0,  // Front
+        5, 4, 7,  7, 6, 5,  // Back
+        4, 0, 3,  3, 7, 4,  // Left
+        1, 5, 6,  6, 2, 1,  // Right
+        3, 2, 6,  6, 7, 3,  // Top
+        4, 5, 1,  1, 0, 4   // Bottom
     };
 
     unsigned int VAO, VBO, EBO;
@@ -247,6 +266,27 @@ int main()
     glBindBuffer(GL_ARRAY_BUFFER, 0);
     glBindVertexArray(0);
 
+    glEnable(GL_DEPTH_TEST);
+
+    int modelLoc = glGetUniformLocation(shaderProgram, "model");
+    int viewLoc = glGetUniformLocation(shaderProgram, "view");
+    int projectionLoc = glGetUniformLocation(shaderProgram, "projection");
+
+    // View matrix
+    glm::mat4 view = glm::mat4(1.0f);
+    view = glm::translate(
+        view,
+        glm::vec3(0.0f, 0.0f, -3.0f)
+    );
+
+    // Projection matrix
+    glm::mat4 projection = glm::perspective(
+        glm::radians(45.0f),
+        1280.0f / 720.0f,
+        0.1f,
+        100.0f
+    );
+
     // 6. Main rendering loop
     while (!glfwWindowShouldClose(window))
     {
@@ -259,10 +299,48 @@ int main()
 
         // Clear the screen
         glClearColor(0.05f, 0.08f, 0.12f, 1.0f);
-        glClear(GL_COLOR_BUFFER_BIT);
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+        // Time-based model rotation
+        float time = static_cast<float>(glfwGetTime());
+
+        glm::mat4 model = glm::mat4(1.0f);
+
+        model = glm::rotate(
+            model,
+            time * glm::radians(45.0f),
+            glm::vec3(1.0f, 1.0f, 0.0f)
+        );
+
+        // Get current framebuffer dimensions
+        glfwGetFramebufferSize(window, &width, &height);
+
+        // Avoid division by zero when minimized
+        if (width == 0 || height == 0)
+        {
+            glfwPollEvents();
+            continue;
+        }
+
+        // Calculate current aspect ratio
+        float aspectRatio =
+            static_cast<float>(width) /
+            static_cast<float>(height);
+
+        // Responsive projection matrix
+        glm::mat4 projection = glm::perspective(
+            glm::radians(45.0f),
+            aspectRatio,
+            0.1f,
+            100.0f
+        );
 
         // Activate shader program
         glUseProgram(shaderProgram);
+
+        glUniformMatrix4fv(modelLoc, 1, GL_FALSE, glm::value_ptr(model));
+        glUniformMatrix4fv(viewLoc, 1, GL_FALSE, glm::value_ptr(view));
+        glUniformMatrix4fv(projectionLoc, 1, GL_FALSE, glm::value_ptr(projection));
 
         // Select geometry
         glBindVertexArray(VAO);
@@ -270,7 +348,7 @@ int main()
         // Draw shape
         glDrawElements(
             GL_TRIANGLES,
-            6,
+            sizeof(indices) / sizeof(indices[0]),
             GL_UNSIGNED_INT,
             nullptr
         );
